@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js AuthJS Demo
+
+A modern authentication application built with Next.js 15, AuthJS (NextAuth.js v5), Prisma, and PostgreSQL.
+
+## Features
+
+- 🔐 **Secure OAuth Authentication** - Google OAuth integration with AuthJS
+- 👤 **User Management** - Profile page with user information
+- 🎨 **Modern UI** - Beautiful, responsive design with Tailwind CSS
+- 💾 **Database Powered** - PostgreSQL with Prisma ORM
+- 🔄 **Smart Routing** - Protected routes with automatic redirects
+- 🌙 **Dark Mode** - Full dark mode support
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Authentication**: AuthJS (NextAuth.js v5)
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **Styling**: Tailwind CSS
+- **Language**: TypeScript
+
+## Project Structure
+
+```
+authjs/
+├── app/
+│   ├── page.tsx          # Home page
+│   ├── login/
+│   │   └── page.tsx      # Login page
+│   ├── user/
+│   │   └── page.tsx      # User profile page (protected)
+│   └── api/
+│       └── auth/
+│           └── [...nextauth]/
+│               └── route.ts
+├── components/
+│   ├── sign-in.tsx       # Sign in button component
+│   └── sign-out.tsx      # Sign out button component
+├── prisma/
+│   └── schema.prisma     # Database schema
+└── auth.ts               # AuthJS configuration
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 18+ installed
+- PostgreSQL database
+- Google OAuth credentials
+
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/authdb"
+AUTH_SECRET="your-secret-key-here"
+AUTH_GOOGLE_ID="your-google-client-id"
+AUTH_GOOGLE_SECRET="your-google-client-secret"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
+```bash
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Set up the database:
+```bash
+npx prisma migrate dev
+```
+
+3. Run the development server:
+```bash
+npm run dev
+```
+
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
+
+## Routes
+
+- `/` - Home page with authentication status
+- `/login` - Login page (redirects to `/user` if already authenticated)
+- `/user` - Protected user profile page (redirects to `/login` if not authenticated)
+
+## Authentication Flow
+
+1. User clicks "Sign In" on the home page or login page
+2. User is redirected to Google OAuth consent screen
+3. After successful authentication, user data is stored in the database
+4. User is redirected to their profile page
+5. Session is maintained using JWT strategy
+
+## Database Schema
+
+```prisma
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  picture   String
+  oAuthType OAuthType
+  oAuthId   String
+
+  @@unique([oAuthType, oAuthId])
+}
+
+enum OAuthType {
+  GOOGLE
+}
+```
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+- [Next.js Documentation](https://nextjs.org/docs)
+- [AuthJS Documentation](https://authjs.dev)
+- [Prisma Documentation](https://www.prisma.io/docs)
+- [Tailwind CSS](https://tailwindcss.com)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
